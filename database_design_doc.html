@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Masjid Manager — Database Design & System Documentation</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 14mm 12mm 14mm 12mm;
+    }
+    
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+      font-size: 10pt;
+      line-height: 1.45;
+    }
+
+    /* Cover / Header Banner */
+    .header-banner {
+      background: linear-gradient(135deg, #0f766e 0%, #064e3b 100%);
+      color: #ffffff;
+      padding: 22px 26px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border-left: 6px solid #f59e0b;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .header-banner h1 {
+      margin: 0 0 4px 0;
+      font-size: 21pt;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .header-banner .subtitle {
+      font-size: 12pt;
+      color: #e2e8f0;
+      margin: 0 0 10px 0;
+      font-weight: 400;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 8.5pt;
+      margin-top: 10px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px 10px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-weight: 500;
+    }
+
+    /* Section Headings */
+    h2.section-title {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #0f766e;
+      border-bottom: 2px solid #0f766e;
+      padding-bottom: 4px;
+      margin-top: 22px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    h3.table-title {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 16px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .table-tag {
+      font-size: 8.5pt;
+      background: #f0fdf4;
+      color: #166534;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid #bbf7d0;
+      font-family: monospace;
+    }
+
+    /* Table Container */
+    .table-container {
+      margin-bottom: 18px;
+      page-break-inside: avoid;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin-top: 4px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    th {
+      background: #0f766e;
+      color: #ffffff;
+      font-weight: 600;
+      text-align: left;
+      padding: 7px 10px;
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .col-name {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-weight: 600;
+      color: #0f172a;
+      white-space: nowrap;
+      width: 22%;
+    }
+
+    .col-type {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-size: 8pt;
+      color: #0284c7;
+      font-weight: 500;
+      width: 32%;
+    }
+
+    .col-desc {
+      color: #334155;
+      line-height: 1.35;
+      width: 46%;
+    }
+
+    .pk-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 7pt;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 700;
+      margin-left: 3px;
+      border: 1px solid #fde68a;
+    }
+
+    .fk-badge {
+      display: inline-block;
+      background: #f3e8ff;
+      color: #7e22ce;
+      font-size: 7pt;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 600;
+      margin-left: 3px;
+      border: 1px solid #e9d5ff;
+    }
+
+    /* Relationship Box */
+    .relationship-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f766e;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-top: 10px;
+      margin-bottom: 18px;
+      font-family: monospace;
+      font-size: 8.5pt;
+      line-height: 1.5;
+      color: #0f172a;
+      page-break-inside: avoid;
+    }
+
+    .rel-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .rel-line:last-child {
+      border-bottom: none;
+    }
+    .rel-src { font-weight: 600; color: #0f766e; }
+    .rel-type { color: #64748b; font-size: 8pt; }
+    .rel-dest { font-weight: 600; color: #1e293b; }
+
+    /* Code Box */
+    .code-box {
+      background: #0f172a;
+      color: #f1f5f9;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-size: 8pt;
+      line-height: 1.45;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      page-break-inside: avoid;
+      overflow-x: auto;
+    }
+
+    .code-box pre {
+      margin: 0;
+      font-family: inherit;
+      white-space: pre;
+    }
+
+    .c-comment { color: #94a3b8; font-style: italic; }
+    .c-kw { color: #f43f5e; font-weight: 600; }
+    .c-str { color: #4ade80; }
+    .c-fn { color: #38bdf8; }
+    .c-num { color: #fbbf24; }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #f59e0b;
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      page-break-inside: avoid;
+      font-size: 8.5pt;
+    }
+
+    .card h4 {
+      margin: 0 0 6px 0;
+      color: #0f766e;
+      font-size: 10pt;
+    }
+
+    .card p {
+      margin: 4px 0;
+      color: #334155;
+      font-family: monospace;
+    }
+
+    /* Footer */
+    .doc-footer {
+      margin-top: 24px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      text-align: center;
+      font-size: 8pt;
+      color: #64748b;
+      page-break-inside: avoid;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COVER BANNER -->
+  <div class="header-banner">
+    <h1>Masjid Manager</h1>
+    <div class="subtitle">Complete Database Design & System Documentation Record</div>
+    <div class="meta-pills">
+      <div class="pill">Database: PostgreSQL (Supabase)</div>
+      <div class="pill">Security: Row Level Security (RLS) Active</div>
+      <div class="pill">Architecture: Multi-Tier RBAC</div>
+      <div class="pill">Version: 1.0.0</div>
+      <div class="pill">Date: October 2026</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1 -->
+  <h2 class="section-title">1. System Architecture & Foundation Schema</h2>
+  <p style="font-size: 9.5pt; color: #475569; margin-bottom: 14px;">
+    The Masjid Management System database is hosted on PostgreSQL via Supabase, enforcing granular Row Level Security (RLS), 
+    automated triggers for user profile provisioning and live notifications, and complete referential integrity.
+    Below is the comprehensive technical data dictionary detailing each table schema, data types, constraints, and operational descriptions.
+  </p>
+
+  <!-- TABLE A -->
+  <div class="table-container">
+    <h3 class="table-title">a. PROFILES_TABLE <span class="table-tag">public.profiles</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column Name</th>
+          <th>Datatype</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-name">id <span class="pk-badge">PK</span><span class="fk-badge">FK</span></td>
+          <td class="col-type">UUID (References auth.users.id)</td>
+          <td class="col-desc">Unique identifier corresponding to Supabase Auth user entity; cascades on delete.</td>
+        </tr>
+        <tr>
+          <td class="col-name">full_name</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Full legal or display name of the system user.</td>
+        </tr>
+        <tr>
+          <td class="col-name">email</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Registered login email address for administrative or portal access.</td>
+        </tr>
+        <tr>
+          <td class="col-name">phone</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Contact mobile or telephone number.</td>
+        </tr>
+        <tr>
+          <td class="col-name">role</td>
+          <td class="col-type">VARCHAR(50) (Default: 'staff')</td>
+          <td class="col-desc">Governance tier: ('admin', 'staff', 'member').</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_at</td>
+          <td class="col-type">TIMESTAMPTZ (Default: now())</td>
+          <td class="col-desc">Timestamp when the administrator or user profile was provisioned.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE B -->
+  <div class="table-container">
+    <h3 class="table-title">b. MEMBERS_TABLE <span class="table-tag">public.members</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column Name</th>
+          <th>Datatype</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-name">id <span class="pk-badge">PK</span></td>
+          <td class="col-type">UUID (gen_random_uuid())</td>
+          <td class="col-desc">Unique system identifier for the community member.</td>
+        </tr>
+        <tr>
+          <td class="col-name">member_code</td>
+          <td class="col-type">TEXT (UNIQUE, NOT NULL)</td>
+          <td class="col-desc">Human-readable registration code (e.g., MEM-001, MEM-002).</td>
+        </tr>
+        <tr>
+          <td class="col-name">full_name</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Full name of the registered community member.</td>
+        </tr>
+        <tr>
+          <td class="col-name">gender</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Gender designation ('Male', 'Female').</td>
+        </tr>
+        <tr>
+          <td class="col-name">date_of_birth</td>
+          <td class="col-type">DATE</td>
+          <td class="col-desc">Member date of birth for demographic and age group classifications.</td>
+        </tr>
+        <tr>
+          <td class="col-name">phone</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Primary mobile or telephone contact number.</td>
+        </tr>
+        <tr>
+          <td class="col-name">email</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Primary contact email address for notices and receipt dispatch.</td>
+        </tr>
+        <tr>
+          <td class="col-name">address</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Physical residential address of the member.</td>
+        </tr>
+        <tr>
+          <td class="col-name">occupation</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Professional occupation, trade, or employment status.</td>
+        </tr>
+        <tr>
+          <td class="col-name">family_info</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Details of household members, dependents, or family structure.</td>
+        </tr>
+        <tr>
+          <td class="col-name">status</td>
+          <td class="col-type">TEXT (Default: 'Active')</td>
+          <td class="col-desc">Current membership lifecycle state ('Active', 'Inactive', 'Suspended').</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_at</td>
+          <td class="col-type">TIMESTAMPTZ (Default: now())</td>
+          <td class="col-desc">Record creation timestamp.</td>
+        </tr>
+        <tr>
+          <td class="col-name">updated_at</td>
+          <td class="col-type">TIMESTAMPTZ (Default: now())</td>
+          <td class="col-desc">Timestamp of the most recent profile modification.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE C -->
+  <div class="table-container">
+    <h3 class="table-title">c. PRAYERS_TABLE <span class="table-tag">public.prayers</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column Name</th>
+          <th>Datatype</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-name">id <span class="pk-badge">PK</span></td>
+          <td class="col-type">UUID (gen_random_uuid())</td>
+          <td class="col-desc">Unique identifier for the scheduled prayer record.</td>
+        </tr>
+        <tr>
+          <td class="col-name">prayer_name</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Name of the prayer (Fajr, Dhuhr, Asr, Maghrib, Isha, Jummah).</td>
+        </tr>
+        <tr>
+          <td class="col-name">prayer_date</td>
+          <td class="col-type">DATE</td>
+          <td class="col-desc">Specific date for special prayers (optional for daily schedules).</td>
+        </tr>
+        <tr>
+          <td class="col-name">prayer_time</td>
+          <td class="col-type">TIME (NOT NULL)</td>
+          <td class="col-desc">Scheduled Iqamah / prayer commencement time.</td>
+        </tr>
+        <tr>
+          <td class="col-name">description</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Assigned Imam, Khatib notes, or special instructions.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_by <span class="fk-badge">FK</span></td>
+          <td class="col-type">UUID (References auth.users.id)</td>
+          <td class="col-desc">User ID of the staff/admin who registered the schedule.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_at</td>
+          <td class="col-type">TIMESTAMPTZ (Default: now())</td>
+          <td class="col-desc">Timestamp when the prayer entry was logged.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE D -->
+  <div class="table-container">
+    <h3 class="table-title">d. EVENTS_TABLE <span class="table-tag">public.events</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column Name</th>
+          <th>Datatype</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-name">id <span class="pk-badge">PK</span></td>
+          <td class="col-type">UUID (gen_random_uuid())</td>
+          <td class="col-desc">Unique identifier for the community event.</td>
+        </tr>
+        <tr>
+          <td class="col-name">title</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Title or primary topic of the mosque program/event.</td>
+        </tr>
+        <tr>
+          <td class="col-name">event_type</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Type categorization ('Lecture', 'Workshop', 'Community Gathering', 'Eid').</td>
+        </tr>
+        <tr>
+          <td class="col-name">event_date</td>
+          <td class="col-type">DATE (NOT NULL)</td>
+          <td class="col-desc">Calendar date when the event takes place.</td>
+        </tr>
+        <tr>
+          <td class="col-name">start_time</td>
+          <td class="col-type">TIME (NOT NULL)</td>
+          <td class="col-desc">Scheduled commencement time.</td>
+        </tr>
+        <tr>
+          <td class="col-name">end_time</td>
+          <td class="col-type">TIME</td>
+          <td class="col-desc">Scheduled conclusion time.</td>
+        </tr>
+        <tr>
+          <td class="col-name">location</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Specific hall, room, or external venue address.</td>
+        </tr>
+        <tr>
+          <td class="col-name">description</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Detailed agenda, guest speaker bios, and participant notes.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_by <span class="fk-badge">FK</span></td>
+          <td class="col-type">UUID (References auth.users.id)</td>
+          <td class="col-desc">Administrator or staff who authored the event.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_at</td>
+          <td class="col-type">TIMESTAMPTZ (Default: now())</td>
+          <td class="col-desc">Record creation timestamp.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE E -->
+  <div class="table-container">
+    <h3 class="table-title">e. ANNOUNCEMENTS_TABLE <span class="table-tag">public.announcements</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column Name</th>
+          <th>Datatype</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-name">id <span class="pk-badge">PK</span></td>
+          <td class="col-type">UUID (gen_random_uuid())</td>
+          <td class="col-desc">Unique identifier for the public notice.</td>
+        </tr>
+        <tr>
+          <td class="col-name">title</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Subject headline of the community bulletin.</td>
+        </tr>
+        <tr>
+          <td class="col-name">content</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Full announcement message body.</td>
+        </tr>
+        <tr>
+          <td class="col-name">publish_date</td>
+          <td class="col-type">DATE</td>
+          <td class="col-desc">Date the announcement becomes visible.</td>
+        </tr>
+        <tr>
+          <td class="col-name">expiry_date</td>
+          <td class="col-type">DATE</td>
+          <td class="col-desc">Date when the announcement automatically archives.</td>
+        </tr>
+        <tr>
+          <td class="col-name">status</td>
+          <td class="col-type">TEXT (Default: 'Draft')</td>
+          <td class="col-desc">Lifecycle status: ('Draft', 'Published', 'Archived').</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_by <span class="fk-badge">FK</span></td>
+          <td class="col-type">UUID (References auth.users.id)</td>
+          <td class="col-desc">Administrator or staff who drafted the bulletin.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_at</td>
+          <td class="col-type">TIMESTAMPTZ (Default: now())</td>
+          <td class="col-desc">Timestamp of bulletin creation.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE F -->
+  <div class="table-container">
+    <h3 class="table-title">f. DONATIONS_TABLE <span class="table-tag">public.donations</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column Name</th>
+          <th>Datatype</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-name">id <span class="pk-badge">PK</span></td>
+          <td class="col-type">UUID (gen_random_uuid())</td>
+          <td class="col-desc">Unique identifier for the donation transaction.</td>
+        </tr>
+        <tr>
+          <td class="col-name">donor_id <span class="fk-badge">FK</span></td>
+          <td class="col-type">UUID (References members.id)</td>
+          <td class="col-desc">Optional link to registered community member profile.</td>
+        </tr>
+        <tr>
+          <td class="col-name">donor_name</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Contributor name (or 'Anonymous' if unlinked).</td>
+        </tr>
+        <tr>
+          <td class="col-name">amount</td>
+          <td class="col-type">NUMERIC (NOT NULL, CHECK > 0)</td>
+          <td class="col-desc">Monetary contribution sum received.</td>
+        </tr>
+        <tr>
+          <td class="col-name">donation_date</td>
+          <td class="col-type">DATE (NOT NULL)</td>
+          <td class="col-desc">Date on which contribution was received.</td>
+        </tr>
+        <tr>
+          <td class="col-name">payment_method</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Payment channel ('Cash', 'UPI', 'Bank Transfer', 'Cheque').</td>
+        </tr>
+        <tr>
+          <td class="col-name">purpose</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Designated fund ('General', 'Zakat', 'Sadaqah', 'Maintenance').</td>
+        </tr>
+        <tr>
+          <td class="col-name">notes</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Transaction reference ID, receipt voucher, or remarks.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_by <span class="fk-badge">FK</span></td>
+          <td class="col-type">UUID (References auth.users.id)</td>
+          <td class="col-desc">Staff/admin user who recorded the receipt.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_at</td>
+          <td class="col-type">TIMESTAMPTZ (Default: now())</td>
+          <td class="col-desc">Timestamp when the transaction was logged.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE G -->
+  <div class="table-container">
+    <h3 class="table-title">g. EXPENSES_TABLE <span class="table-tag">public.expenses</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column Name</th>
+          <th>Datatype</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-name">id <span class="pk-badge">PK</span></td>
+          <td class="col-type">UUID (gen_random_uuid())</td>
+          <td class="col-desc">Unique identifier for the expenditure record.</td>
+        </tr>
+        <tr>
+          <td class="col-name">category</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Classification ('Utilities', 'Maintenance', 'Salaries', 'Supplies').</td>
+        </tr>
+        <tr>
+          <td class="col-name">amount</td>
+          <td class="col-type">NUMERIC (NOT NULL, CHECK > 0)</td>
+          <td class="col-desc">Monetary expenditure amount disbursed.</td>
+        </tr>
+        <tr>
+          <td class="col-name">expense_date</td>
+          <td class="col-type">DATE (NOT NULL)</td>
+          <td class="col-desc">Date when the expense was incurred/paid.</td>
+        </tr>
+        <tr>
+          <td class="col-name">payment_method</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Disbursement mode ('Cash', 'Bank Transfer', 'UPI', 'Cheque').</td>
+        </tr>
+        <tr>
+          <td class="col-name">description</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Detailed purpose or invoice summary.</td>
+        </tr>
+        <tr>
+          <td class="col-name">notes</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Vendor details, bill number, or audit voucher notes.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_by <span class="fk-badge">FK</span></td>
+          <td class="col-type">UUID (References auth.users.id)</td>
+          <td class="col-desc">Staff/admin user who recorded the disbursement.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_at</td>
+          <td class="col-type">TIMESTAMPTZ (Default: now())</td>
+          <td class="col-desc">Timestamp when the expense was logged.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE H -->
+  <div class="table-container">
+    <h3 class="table-title">h. CLASSES_TABLE <span class="table-tag">public.classes</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column Name</th>
+          <th>Datatype</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-name">id <span class="pk-badge">PK</span></td>
+          <td class="col-type">UUID (gen_random_uuid())</td>
+          <td class="col-desc">Unique identifier for the Islamic educational course.</td>
+        </tr>
+        <tr>
+          <td class="col-name">title</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Course name (e.g., 'Quran Hifz', 'Tajweed Essentials', 'Fiqh').</td>
+        </tr>
+        <tr>
+          <td class="col-name">instructor</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Teacher, scholar, or Ustadz assigned to the course.</td>
+        </tr>
+        <tr>
+          <td class="col-name">schedule</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Timing pattern (e.g., 'Mon & Wed 5:00 PM - 6:30 PM').</td>
+        </tr>
+        <tr>
+          <td class="col-name">target_audience</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Target cohort (e.g., 'Children', 'Youth', 'Adults', 'Sisters').</td>
+        </tr>
+        <tr>
+          <td class="col-name">status</td>
+          <td class="col-type">TEXT (Default: 'Active')</td>
+          <td class="col-desc">Academic status ('Active', 'Upcoming', 'Completed').</td>
+        </tr>
+        <tr>
+          <td class="col-name">description</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Syllabus overview and prerequisite details.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_by <span class="fk-badge">FK</span></td>
+          <td class="col-type">UUID (References auth.users.id)</td>
+          <td class="col-desc">Staff or admin who registered the class.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_at</td>
+          <td class="col-type">TIMESTAMPTZ (Default: now())</td>
+          <td class="col-desc">Timestamp of class enrollment registration.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE I -->
+  <div class="table-container">
+    <h3 class="table-title">i. RECORDS_TABLE <span class="table-tag">public.records</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column Name</th>
+          <th>Datatype</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-name">id <span class="pk-badge">PK</span></td>
+          <td class="col-type">UUID (gen_random_uuid())</td>
+          <td class="col-desc">Unique identifier for the digital document record.</td>
+        </tr>
+        <tr>
+          <td class="col-name">title</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Official document title or deed description.</td>
+        </tr>
+        <tr>
+          <td class="col-name">category</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Classification ('Legal', 'Financial', 'Administrative', 'Minutes').</td>
+        </tr>
+        <tr>
+          <td class="col-name">file_url</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Supabase Storage bucket link to the stored document.</td>
+        </tr>
+        <tr>
+          <td class="col-name">description</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Abstract or content summary of the record.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_by <span class="fk-badge">FK</span></td>
+          <td class="col-type">UUID (References auth.users.id)</td>
+          <td class="col-desc">Staff/admin user who uploaded the digital document.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_at</td>
+          <td class="col-type">TIMESTAMPTZ (Default: now())</td>
+          <td class="col-desc">Timestamp when the record was cataloged.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE J -->
+  <div class="table-container">
+    <h3 class="table-title">j. NOTIFICATIONS_TABLE <span class="table-tag">public.notifications</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column Name</th>
+          <th>Datatype</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-name">id <span class="pk-badge">PK</span></td>
+          <td class="col-type">UUID (gen_random_uuid())</td>
+          <td class="col-desc">Unique identifier for the notification entry.</td>
+        </tr>
+        <tr>
+          <td class="col-name">title</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Headline or alert subject line.</td>
+        </tr>
+        <tr>
+          <td class="col-name">message</td>
+          <td class="col-type">TEXT (NOT NULL)</td>
+          <td class="col-desc">Complete message content dispatched to the user.</td>
+        </tr>
+        <tr>
+          <td class="col-name">type</td>
+          <td class="col-type">TEXT (Default: 'Info')</td>
+          <td class="col-desc">Severity badge ('Info', 'Reminder', 'Alert', 'Success').</td>
+        </tr>
+        <tr>
+          <td class="col-name">is_read</td>
+          <td class="col-type">BOOLEAN (Default: false)</td>
+          <td class="col-desc">Flag indicating whether the notification was viewed.</td>
+        </tr>
+        <tr>
+          <td class="col-name">target_user <span class="fk-badge">FK</span></td>
+          <td class="col-type">UUID (References auth.users.id)</td>
+          <td class="col-desc">Recipient ID (NULL indicates broadcast to all community members).</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_by <span class="fk-badge">FK</span></td>
+          <td class="col-type">UUID (References auth.users.id)</td>
+          <td class="col-desc">Originating user ID or trigger process identifier.</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_at</td>
+          <td class="col-type">TIMESTAMPTZ (Default: now())</td>
+          <td class="col-desc">Timestamp when the notification was created.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE K -->
+  <div class="table-container">
+    <h3 class="table-title">k. PAYMENT_SETTINGS_TABLE <span class="table-tag">public.payment_settings</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column Name</th>
+          <th>Datatype</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-name">id <span class="pk-badge">PK</span></td>
+          <td class="col-type">UUID (gen_random_uuid())</td>
+          <td class="col-desc">Unique identifier for the payment configuration record.</td>
+        </tr>
+        <tr>
+          <td class="col-name">upi_id</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Virtual Payment Address (VPA) for digital donations (e.g., masjid@upi).</td>
+        </tr>
+        <tr>
+          <td class="col-name">upi_name</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Payee display name registered on UPI.</td>
+        </tr>
+        <tr>
+          <td class="col-name">bank_name</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Commercial banking institution name.</td>
+        </tr>
+        <tr>
+          <td class="col-name">account_name</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Official beneficiary account holder name.</td>
+        </tr>
+        <tr>
+          <td class="col-name">account_number</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Bank account number for direct wire transfers.</td>
+        </tr>
+        <tr>
+          <td class="col-name">ifsc_code</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Indian Financial System Code (IFSC) for electronic funds transfer.</td>
+        </tr>
+        <tr>
+          <td class="col-name">branch</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Local bank branch address and designation.</td>
+        </tr>
+        <tr>
+          <td class="col-name">qr_image_url</td>
+          <td class="col-type">TEXT</td>
+          <td class="col-desc">Storage URL of the printable BharatQR / UPI QR code graphic.</td>
+        </tr>
+        <tr>
+          <td class="col-name">updated_at</td>
+          <td class="col-type">TIMESTAMPTZ (Default: now())</td>
+          <td class="col-desc">Timestamp of the most recent settings update.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE L -->
+  <div class="table-container">
+    <h3 class="table-title">l. AUTH_USERS_TABLE <span class="table-tag">auth.users (Supabase Engine)</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Column Name</th>
+          <th>Datatype</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-name">id <span class="pk-badge">PK</span></td>
+          <td class="col-type">UUID</td>
+          <td class="col-desc">Internal cryptographic identifier for authenticated system users.</td>
+        </tr>
+        <tr>
+          <td class="col-name">email</td>
+          <td class="col-type">VARCHAR(255) (UNIQUE)</td>
+          <td class="col-desc">Verified login credentials email address.</td>
+        </tr>
+        <tr>
+          <td class="col-name">encrypted_password</td>
+          <td class="col-type">VARCHAR(255)</td>
+          <td class="col-desc">Cryptographic password hash (Bcrypt/Argon2).</td>
+        </tr>
+        <tr>
+          <td class="col-name">raw_user_meta_data</td>
+          <td class="col-type">JSONB</td>
+          <td class="col-desc">Registration metadata payload (contains full_name, initial role).</td>
+        </tr>
+        <tr>
+          <td class="col-name">created_at</td>
+          <td class="col-type">TIMESTAMPTZ</td>
+          <td class="col-desc">Timestamp when the account was provisioned.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION 2: RELATIONSHIPS -->
+  <h2 class="section-title">2. Relational Schema & Foreign Key Map</h2>
+  <div class="relationship-box">
+    <div class="rel-line"><span class="rel-src">auth.users (id)</span><span class="rel-type">──[1:1 Cascade]──▶</span><span class="rel-dest">profiles (id)</span></div>
+    <div class="rel-line"><span class="rel-src">auth.users (id)</span><span class="rel-type">──[1:N]──────────▶</span><span class="rel-dest">prayers (created_by)</span></div>
+    <div class="rel-line"><span class="rel-src">auth.users (id)</span><span class="rel-type">──[1:N]──────────▶</span><span class="rel-dest">events (created_by)</span></div>
+    <div class="rel-line"><span class="rel-src">auth.users (id)</span><span class="rel-type">──[1:N]──────────▶</span><span class="rel-dest">announcements (created_by)</span></div>
+    <div class="rel-line"><span class="rel-src">auth.users (id)</span><span class="rel-type">──[1:N]──────────▶</span><span class="rel-dest">donations (created_by)</span></div>
+    <div class="rel-line"><span class="rel-src">auth.users (id)</span><span class="rel-type">──[1:N]──────────▶</span><span class="rel-dest">expenses (created_by)</span></div>
+    <div class="rel-line"><span class="rel-src">auth.users (id)</span><span class="rel-type">──[1:N]──────────▶</span><span class="rel-dest">classes (created_by)</span></div>
+    <div class="rel-line"><span class="rel-src">auth.users (id)</span><span class="rel-type">──[1:N]──────────▶</span><span class="rel-dest">records (created_by)</span></div>
+    <div class="rel-line"><span class="rel-src">auth.users (id)</span><span class="rel-type">──[1:N]──────────▶</span><span class="rel-dest">notifications (target_user, created_by)</span></div>
+    <div class="rel-line"><span class="rel-src">members (id)</span><span class="rel-type">──[1:N]──────────▶</span><span class="rel-dest">donations (donor_id)</span></div>
+  </div>
+
+  <!-- SECTION 3: DASHBOARD METRIC QUERIES -->
+  <h2 class="section-title">3. Operational Query Logic (Dashboard Metrics)</h2>
+  <p style="font-size: 9.5pt; color: #475569;">
+    The dashboard continuously aggregates and surfaces primary administrative KPIs by querying the database tables with specific date-window filters (implemented in <code>src/pages/Dashboard.jsx:49-77</code>):
+  </p>
+
+  <div class="code-box">
+<pre>
+<span class="c-comment">// Date calculation for current calendar month & today</span>
+<span class="c-kw">const</span> today = <span class="c-kw">new</span> Date().toISOString().split(<span class="c-str">'T'</span>)[<span class="c-num">0</span>]
+<span class="c-kw">const</span> currentYear = <span class="c-kw">new</span> Date().getFullYear()
+<span class="c-kw">const</span> currentMonth = <span class="c-kw">new</span> Date().getMonth() + <span class="c-num">1</span> <span class="c-comment">// 1-12</span>
+<span class="c-kw">const</span> firstDayOfMonth = <span class="c-str">`${currentYear}-${String(currentMonth).padStart(2, '0')}-01`</span>
+
+<span class="c-comment">// 1. Total Members KPI (Exact count using HEAD query)</span>
+<span class="c-kw">const</span> { count: membersCount } = <span class="c-kw">await</span> supabase
+  .<span class="c-fn">from</span>(<span class="c-str">'members'</span>)
+  .<span class="c-fn">select</span>(<span class="c-str">'*'</span>, { count: <span class="c-str">'exact'</span>, head: <span class="c-kw">true</span> })
+
+<span class="c-comment">// 2. Upcoming Events Count KPI (Filtered by event_date &gt;= today)</span>
+<span class="c-kw">const</span> { count: eventsCount } = <span class="c-kw">await</span> supabase
+  .<span class="c-fn">from</span>(<span class="c-str">'events'</span>)
+  .<span class="c-fn">select</span>(<span class="c-str">'*'</span>, { count: <span class="c-str">'exact'</span>, head: <span class="c-kw">true</span> })
+  .<span class="c-fn">gte</span>(<span class="c-str">'event_date'</span>, today)
+
+<span class="c-comment">// 3. Financials (Current Month Inflows & Outflows)</span>
+<span class="c-kw">const</span> { data: donations } = <span class="c-kw">await</span> supabase
+  .<span class="c-fn">from</span>(<span class="c-str">'donations'</span>)
+  .<span class="c-fn">select</span>(<span class="c-str">'amount, donation_date'</span>)
+  .<span class="c-fn">gte</span>(<span class="c-str">'donation_date'</span>, firstDayOfMonth)
+  
+<span class="c-kw">const</span> { data: expenses } = <span class="c-kw">await</span> supabase
+  .<span class="c-fn">from</span>(<span class="c-str">'expenses'</span>)
+  .<span class="c-fn">select</span>(<span class="c-str">'amount, expense_date'</span>)
+  .<span class="c-fn">gte</span>(<span class="c-str">'expense_date'</span>, firstDayOfMonth)
+
+<span class="c-comment">// Aggregation for monthly net financial balance</span>
+<span class="c-kw">const</span> totalDonations = (donations || []).<span class="c-fn">reduce</span>((acc, curr) =&gt; acc + Number(curr.amount), <span class="c-num">0</span>)
+<span class="c-kw">const</span> totalExpenses = (expenses || []).<span class="c-fn">reduce</span>((acc, curr) =&gt; acc + Number(curr.amount), <span class="c-num">0</span>)
+</pre>
+  </div>
+
+  <div class="card">
+    <h4>Equivalent SQL Query Specifications:</h4>
+    <p><strong>1. Total Members:</strong> SELECT COUNT(*) FROM public.members;</p>
+    <p><strong>2. Upcoming Events:</strong> SELECT COUNT(*) FROM public.events WHERE event_date &gt;= CURRENT_DATE;</p>
+    <p><strong>3. Monthly Inflows:</strong> SELECT COALESCE(SUM(amount), 0) FROM public.donations WHERE donation_date &gt;= DATE_TRUNC('month', CURRENT_DATE);</p>
+    <p><strong>4. Monthly Outflows:</strong> SELECT COALESCE(SUM(amount), 0) FROM public.expenses WHERE expense_date &gt;= DATE_TRUNC('month', CURRENT_DATE);</p>
+  </div>
+
+  <div class="doc-footer">
+    Masjid Management System &bull; Database Design & Operational Documentation &bull; Confidential &bull; Generated for Technical Records
+  </div>
+
+</body>
+</html>
